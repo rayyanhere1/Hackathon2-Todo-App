@@ -1,0 +1,27 @@
+import os
+from dotenv import load_dotenv
+from sqlmodel import create_engine, SQLModel, Session
+
+load_dotenv()
+
+# Neon connection string logic
+# Fallback to local postgres if NEON_CONNECTION_STRING is not set
+DATABASE_URL = os.getenv("NEON_CONNECTION_STRING") or os.getenv("DATABASE_URL") or "postgresql+psycopg://postgres:postgres@localhost:5432/todo_db"
+
+# Create engine with support for Neon serverless
+# Note: Neon requires SSL for external connections
+connect_args = {}
+if "neon.tech" in DATABASE_URL:
+    connect_args = {"sslmode": "require"}
+
+engine = create_engine(DATABASE_URL, echo=True, connect_args=connect_args)
+
+def init_db():
+    """Initialize database tables from SQLModel metadata."""
+    SQLModel.metadata.create_all(engine)
+
+def get_session():
+    """FastAPI dependency for database session management."""
+    with Session(engine) as session:
+        yield session
+

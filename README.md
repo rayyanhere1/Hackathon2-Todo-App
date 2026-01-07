@@ -1,62 +1,41 @@
-# Todo App
+# Todo App (Evolution Phase II)
 
-A professional CLI task manager for Phase I of the Evolution of Todo Hackathon.
+A production-grade Full-Stack Todo Application with secure user isolation, real-time updates, and serverless PostgreSQL integration.
 
-## Features
+## Project Structure
 
-- Add tasks with title and optional description
-- View all tasks in a beautiful formatted table
-- Mark tasks as complete or incomplete
-- Delete tasks using partial ID matching
-- Update task details
+This repository contains two main components:
 
-## Installation
+- `/backend`: A FastAPI service powered by [Neon PostgreSQL](https://neon.tech/) and [SQLModel](https://sqlmodel.tiangolo.com/).
+- `/frontend`: A Next.js 15 dashboard built with [Better Auth](https://better-auth.com/) and [Tailwind CSS](https://tailwindcss.com/).
 
-```bash
-# Create virtual environment
-uv venv --python 3.13
+## Core Features
 
-# Activate virtual environment
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
+- **Secure Authentication**: End-to-end user identification using JWT via Better Auth.
+- **User Isolation**: Strict database-level isolation ensuring users only access their personal task lists.
+- **Real-Time Updates**: Automatic task list synchronization across multiple browser tabs via polling.
+- **Responsive UI**: Mobile-first design with high accessibility (ARIA compliant).
+- **Graceful Error Handling**: Global React Error Boundaries and tailored API failure states.
 
-# Install with dev dependencies
-uv pip install -e ".[dev]"
-```
+## Getting Started
 
-## Usage
+Refer to the component-level documentation for setup instructions:
 
-```bash
-# Add a task
-python -m todo_app add --title "Buy groceries"
+1. [Backend Setup & API Documentation](./backend/README.md)
+2. [Frontend Setup & UI Guide](./frontend/README.md)
+3. [Full-Stack Implementation tasks](./specs/001-fullstack-todo-web/tasks.md)
 
-# List all tasks
-python -m todo_app list
+## Tech Stack
 
-# Complete a task (using partial ID)
-python -m todo_app complete a1b2c3d4
+- **Backend**: Python 3.13, FastAPI, SQLModel, Psycopg 3, Neon PostgreSQL.
+- **Frontend**: TypeScript, Next.js 15, Tailwind CSS, Better Auth, TanStack Query.
 
-# Delete a task
-python -m todo_app delete a1b2c3d4
-```
+## Deployment
 
-## Development
-
-```bash
-# Run tests
-pytest
-
-# Run with coverage
-pytest --cov=src/todo_app
-
-# Type checking
-mypy src/todo_app
-
-# Linting
-ruff check src/todo_app tests
-```
+The application is built for cloud-native deployment.
+- **Database**: Serverless Aurora-compatible PostgreSQL via Neon.
+- **Backend**: Docker-ready FastAPI container.
+- **Frontend**: Optimized static and dynamic routes for Vercel/Netlify.
 
 ## License
 

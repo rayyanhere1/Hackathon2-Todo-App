@@ -1,0 +1,161 @@
+openapi: 3.0.0
+info:
+  title: Full-Stack Todo Web API
+  description: API for managing personal task lists with user isolation and real-time updates.
+  version: 1.0.0
+servers:
+  - url: /api/v1
+    description: v1 API Base Path
+
+components:
+  securitySchemes:
+    JWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter your Better Auth session token
+
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+        title:
+          type: string
+          maxLength: 255
+        is_completed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - user_id
+        - title
+        - is_completed
+        - created_at
+        - updated_at
+
+    TaskCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 255
+      required:
+        - title
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        is_completed:
+          type: boolean
+
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+        - detail
+
+security:
+  - JWT: []
+
+paths:
+  /tasks:
+    get:
+      summary: Fetch user-specific task list
+      description: Returns all tasks belonging to the authenticated user, ordered by creation date (newest first).
+      responses:
+        '200':
+          description: A list of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '401':
+          description: Unauthorized - Invalid or missing JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      summary: Create a new task
+      description: Creates a new task for the authenticated user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+      responses:
+        '201':
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Bad Request - Validation error
+        '401':
+          description: Unauthorized - Invalid or missing JWT
+
+  /tasks/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: The task ID
+
+    patch:
+      summary: Update task completion or title
+      description: Updates a specific task's completion status or title. Validates user ownership.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Task updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '403':
+          description: Forbidden - User does not own this task
+        '404':
+          description: Not Found - Task does not exist
+        '401':
+          description: Unauthorized
+
+    delete:
+      summary: Remove a task
+      description: Deletes a specific task. Validates user ownership.
+      responses:
+        '204':
+          description: Task deleted
+        '403':
+          description: Forbidden - User does not own this task
+        '404':
+          description: Not Found - Task does not exist
+        '401':
+          description: Unauthorized
